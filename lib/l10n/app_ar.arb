@@ -1,0 +1,10 @@
+{
+  "@@locale": "ar",
+  "appTitle": "تطبيق سوق",
+  "productsTab": "المنتجات",
+  "categoriesTab": "الفئات",
+  "retry": "إعادة المحاولة",
+  "noData": "لا توجد بيانات متاحة حالياً",
+  "productDetails": "تفاصيل المنتج",
+  "addProduct": "إضافة منتج"
+}
