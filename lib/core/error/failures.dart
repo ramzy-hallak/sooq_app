@@ -14,3 +14,16 @@ class ServerFailure extends Failure {
 class CancelledFailure extends Failure {
   const CancelledFailure(super.message);
 }
+
+/// 400: the request did not pass the server validation.
+class ValidationFailure extends Failure {
+  const ValidationFailure(super.message, {this.fieldErrors = const {}});
+
+  /// Field path (for example `name`) mapped to its error message.
+  final Map<String, String> fieldErrors;
+}
+
+/// 404: the record does not exist.
+class NotFoundFailure extends Failure {
+  const NotFoundFailure(super.message);
+}

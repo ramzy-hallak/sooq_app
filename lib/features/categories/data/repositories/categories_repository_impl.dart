@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/network/dio_failure_mapper.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/repositories/categories_repository.dart';
 import '../datasources/categories_remote_data_source.dart';
@@ -21,23 +22,10 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
           .toList(growable: false);
       return Right(categories);
     } on DioException catch (e) {
-      return Left(_mapDioException(e));
+      return Left(mapDioException(e));
     } catch (_) {
       // Unexpected response shape or JSON parsing error.
       return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
     }
-  }
-
-  Failure _mapDioException(DioException e) {
-    return switch (e.type) {
-      DioExceptionType.cancel => const CancelledFailure('تم إلغاء الطلب'),
-      DioExceptionType.connectionError ||
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.sendTimeout ||
-      DioExceptionType.receiveTimeout => const NetworkFailure(
-        'تعذر الاتصال بالخادم، تحقق من الإنترنت',
-      ),
-      _ => ServerFailure('فشل جلب الفئات (${e.response?.statusCode ?? 'خطأ'})'),
-    };
   }
 }

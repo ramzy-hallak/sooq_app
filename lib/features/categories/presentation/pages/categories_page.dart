@@ -24,42 +24,153 @@ class _CategoriesPageState extends State<CategoriesPage> {
     // No Scaffold here: HomeShellPage already provides it with the AppBar.
     return BlocBuilder<CategoriesCubit, CategoriesState>(
       builder: (context, state) => switch (state) {
-        CategoriesInitial() ||
-        CategoriesLoading() => const Center(child: CircularProgressIndicator()),
-        CategoriesEmpty() => const _Message(text: 'لا توجد فئات بعد'),
-        CategoriesError(:final message) => _Message(text: message),
+        CategoriesInitial() || CategoriesLoading() => const _LoadingList(),
+        CategoriesEmpty() => const _EmptyView(),
+        CategoriesError(:final message) => _ErrorView(message: message),
         CategoriesLoaded(:final categories) => ListView.separated(
-          itemCount: categories.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
-          itemBuilder: (context, index) =>
-              Card(child: ListTile(title: Text(categories[index].name))),
+          padding: const EdgeInsetsDirectional.only(bottom: 16),
+          // Index 0 is the "add" button, as in the design.
+          itemCount: categories.length + 1,
+          separatorBuilder: (_, __) => const SizedBox(height: 11),
+          itemBuilder: (context, index) {
+            if (index == 0) return const _AddButton();
+            final category = categories[index - 1];
+            return _InfoCard(
+              title: category.name,
+            );
+          },
         ),
       },
     );
   }
 }
 
-class _Message extends StatelessWidget {
-  const _Message({required this.text});
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.title, this.subtitle});
 
-  final String text;
+  final String title;
+  final String? subtitle;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    final textTheme = Theme.of(context).textTheme;
+    final subtitle = this.subtitle;
+
+    return Card(
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(24),
+        padding: const EdgeInsetsDirectional.all(14),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(text, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => context.read<CategoriesCubit>().loadCategories(),
-              child: const Text('إعادة المحاولة'),
-            ),
+            Text(title, style: textTheme.titleMedium),
+            if (subtitle != null && subtitle.isNotEmpty) ...[
+              const SizedBox(height: 5),
+              Text(subtitle, style: textTheme.bodyMedium),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AddButton extends StatelessWidget {
+  const _AddButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton(
+        // TODO: open the add category form.
+        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('إضافة الفئات قيد التنفيذ')),
+        ),
+        child: const Text('إضافة فئة'),
+      ),
+    );
+  }
+}
+
+class _EmptyView extends StatelessWidget {
+  const _EmptyView();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      children: const [
+        _InfoCard(title: 'لا توجد فئات بعد'),
+        SizedBox(height: 11),
+        _AddButton(),
+      ],
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  const _ErrorView({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      children: [
+        _InfoCard(title: 'تعذّر تحميل الفئات', subtitle: message),
+        const SizedBox(height: 11),
+        FilledButton(
+          onPressed: () => context.read<CategoriesCubit>().loadCategories(),
+          child: const Text('إعادة المحاولة'),
+        ),
+      ],
+    );
+  }
+}
+
+class _LoadingList extends StatelessWidget {
+  const _LoadingList();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      children: [
+        const Text('جارٍ تحميل الفئات…'),
+        for (var i = 0; i < 3; i++) ...const [
+          SizedBox(height: 11),
+          Card(
+            child: Padding(
+              padding: EdgeInsetsDirectional.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Bar(width: 120),
+                  SizedBox(height: 5),
+                  _Bar(width: 206),
+                  SizedBox(height: 5),
+                  _Bar(width: 82),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.width});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: 12,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(4),
       ),
     );
   }

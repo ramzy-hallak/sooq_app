@@ -88,7 +88,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsetsDirectional.all(16),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
         child: pages[_selectedIndex],
       ),
       bottomNavigationBar: NavigationBar(
