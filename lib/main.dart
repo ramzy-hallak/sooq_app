@@ -9,6 +9,13 @@ import 'features/categories/domain/repositories/categories_repository.dart';
 import 'features/categories/domain/usecases/get_categories.dart';
 import 'features/categories/presentation/cubit/categories_cubit.dart';
 import 'features/categories/presentation/pages/categories_page.dart';
+import 'features/products/data/datasources/products_remote_data_source.dart';
+import 'features/products/data/repositories/products_repository_impl.dart';
+import 'features/products/domain/repositories/products_repository.dart'
+    hide ProductsPage;
+import 'features/products/domain/usecases/get_products.dart';
+import 'features/products/presentation/cubit/products_cubit.dart';
+import 'features/products/presentation/pages/products_page.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -25,15 +32,36 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepositoryProvider.value(
       value: dioClient,
-      child: RepositoryProvider<CategoriesRepository>(
-        create: (_) => CategoriesRepositoryImpl(
-          // Match this line to your data source constructor.
-          remoteDataSource: CategoriesRemoteDataSource(dioClient: dioClient),
-        ),
-        child: BlocProvider(
-          create: (context) => CategoriesCubit(
-            getCategories: GetCategories(context.read<CategoriesRepository>()),
+      child: MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<CategoriesRepository>(
+            create: (_) => CategoriesRepositoryImpl(
+              remoteDataSource: CategoriesRemoteDataSource(
+                dioClient: dioClient,
+              ),
+            ),
           ),
+          RepositoryProvider<ProductsRepository>(
+            create: (_) => ProductsRepositoryImpl(
+              remoteDataSource: ProductsRemoteDataSource(dioClient: dioClient),
+            ),
+          ),
+        ],
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => CategoriesCubit(
+                getCategories: GetCategories(
+                  context.read<CategoriesRepository>(),
+                ),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => ProductsCubit(
+                getProducts: GetProducts(context.read<ProductsRepository>()),
+              ),
+            ),
+          ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -62,10 +90,7 @@ class _HomeShellPageState extends State<HomeShellPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final pages = <Widget>[
-      const ProductsPlaceholderPage(),
-      const CategoriesPage(),
-    ];
+    final pages = <Widget>[const ProductsPage(), const CategoriesPage()];
 
     return Scaffold(
       appBar: AppBar(
@@ -107,49 +132,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
             label: l10n.categoriesTab,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class ProductsPlaceholderPage extends StatelessWidget {
-  const ProductsPlaceholderPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ListView(
-      children: [
-        Card(
-          child: ListTile(
-            title: const Text('منتج تجريبي'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ProductDetailsPlaceholderPage(),
-                ),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(l10n.noData),
-      ],
-    );
-  }
-}
-
-class ProductDetailsPlaceholderPage extends StatelessWidget {
-  const ProductDetailsPlaceholderPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).productDetails)),
-      body: const Padding(
-        padding: EdgeInsetsDirectional.all(16),
-        child: Text('صفحة تفاصيل المنتج'),
       ),
     );
   }

@@ -5,6 +5,8 @@ class CategoryModel extends CategoryEntity {
     required super.id,
     required super.name,
     super.description,
+    super.createdAt,
+    super.updatedAt,
   });
 
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
@@ -12,6 +14,15 @@ class CategoryModel extends CategoryEntity {
       id: json['id'] as String,
       name: json['name'] as String,
       description: json['description'] as String?,
+      createdAt: _parseDateTime(json['createdAt']),
+      updatedAt: _parseDateTime(json['updatedAt']),
     );
+  }
+
+  static DateTime? _parseDateTime(dynamic value) {
+    if (value is String && value.isNotEmpty) {
+      return DateTime.tryParse(value);
+    }
+    return null;
   }
 }

@@ -10,8 +10,10 @@ class DioClient {
             BaseOptions(
               baseUrl: ApiConfig.baseUrl,
               connectTimeout: ApiConfig.connectTimeout,
+              sendTimeout: ApiConfig.receiveTimeout,
               receiveTimeout: ApiConfig.receiveTimeout,
-              headers: {'Accept': 'application/json'},
+              contentType: Headers.jsonContentType,
+              headers: {'Accept': Headers.jsonContentType},
             ),
           );
 
