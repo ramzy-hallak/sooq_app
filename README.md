@@ -1,66 +1,30 @@
-# Sooq App 🛒
+# Hi, I'm Ramzy Hallak 👋
 
-A Flutter marketplace app for browsing product categories and products, built with
-**Clean Architecture** and a **Feature-First** structure, with full **Arabic (RTL)** support.
+**Flutter Developer** | Informatics Engineering graduate | Aleppo, Syria
 
-## 📌 Status
+I design and build modern, practical mobile apps with Flutter and Dart,
+with a focus on clean, maintainable code organization.
 
-| Feature | Status |
-|---|---|
-| Project setup & architecture | ✅ Done |
-| Categories (list from API) | ✅ Done |
-| Products (list & details) | 🚧 In progress |
-| Search, filter & pagination | ⏳ Planned |
-| Add / edit / delete products | ⏳ Planned |
-| UI polish to match Figma design | ⏳ Planned |
+## 🛠 Skills
 
-## 🏗️ Architecture
+- **Languages & Frameworks:** Dart, Flutter
+- **Architecture:** Clean Architecture, Feature-First structure
+- **State management:** flutter_bloc (Bloc & Cubit)
+- **Networking:** REST APIs, Dio
+- **Dependency injection:** GetIt
+- **Localization:** Arabic (RTL) support
 
-- **Clean Architecture** with domain use cases and strict layer separation
-  (data / domain / presentation).
-- **Feature-First** folder structure.
-- **State management:** `flutter_bloc` (Cubit).
-- **Error handling:** `Either<Failure, T>` with `fpdart`.
-- **Networking:** `dio`.
-- **Dependency injection:** constructor injection.
-- **Localization:** Arabic RTL using `.arb` files and the Noto Sans Arabic font.
+## 📱 Projects
 
-## 🛠️ Tech Stack
+### [lazz_app](https://github.com/ramzy-hallak/lazz_app)
+A Flutter e-commerce app with secure login, category filtering, debounced instant search,
+advanced filters, and a full shopping cart.
+Built with Feature-First Architecture, Bloc/Cubit, Dio, GetIt, and RxDart.
 
-| Category | Package | Purpose |
-|---|---|---|
-| Framework | Flutter & Dart | UI |
-| State management | flutter_bloc | Cubit-based state |
-| Networking | dio | HTTP client |
-| Functional errors | fpdart | `Either<Failure, T>` |
+### [sooq_app](https://github.com/ramzy-hallak/sooq_app)
+A Flutter marketplace app for browsing categories and products.
+Built with Clean Architecture, Cubit, Dio, fpdart, and Arabic RTL localization.
 
-## 🚀 Getting Started
+## 📫 Contact
 
-```bash
-git clone https://github.com/ramzy-hallak/sooq_app.git
-cd sooq_app
-flutter pub get
-flutter run --dart-define=API_BASE_URL=https://test-frontend-student.vercel.app
-```
-
-The API base URL is passed at build time with `--dart-define`, so nothing is hard-coded.
-
-## 🔌 API
-
-- `GET /api/categories`
-- `GET /api/products`
-
-## 🧪 Testing
-
-```bash
-flutter test
-```
-
-## 📸 Screenshots
-
-Coming soon.
-
-## 👨‍💻 Author
-
-**Ramzy Hallak** — Flutter Developer
-GitHub: [@ramzy-hallak](https://github.com/ramzy-hallak)
+- GitHub: [@ramzy-hallak](https://github.com/ramzy-hallak)
