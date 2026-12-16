@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'features/categories/domain/usecases/delete_category.dart';
 import 'core/network/dio_client.dart';
 import 'core/theme/app_theme.dart';
 import 'features/categories/data/datasources/categories_remote_data_source.dart';
@@ -96,19 +97,23 @@ class _HomeShellPageState extends State<HomeShellPage> {
     final pages = <Widget>[
       const ProductsPage(),
       CategoriesPage(
-        onOpenCategoryDetails: (categoryId) {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
+        onOpenCategoryDetails: (categoryId) async {
+          final repository = context.read<CategoriesRepository>();
+          final hasChanges = await Navigator.of(context).push<bool>(
+            MaterialPageRoute<bool>(
               builder: (_) => BlocProvider(
                 create: (_) => CategoryDetailsCubit(
-                  getCategoryById: GetCategoryById(
-                    context.read<CategoriesRepository>(),
-                  ),
+                  getCategoryById: GetCategoryById(repository),
+                  deleteCategory: DeleteCategory(repository),
                 ),
                 child: CategoryDetailsPage(categoryId: categoryId),
               ),
             ),
           );
+
+          if (hasChanges == true && context.mounted) {
+            await context.read<CategoriesCubit>().refreshCategories();
+          }
         },
       ),
     ];

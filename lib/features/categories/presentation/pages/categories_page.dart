@@ -3,6 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubit/categories_cubit.dart';
 import '../cubit/categories_state.dart';
+import '../../domain/entities/category_entity.dart';
+import '../../domain/repositories/categories_repository.dart';
+import '../../domain/usecases/create_category.dart';
+import '../../domain/usecases/update_category.dart';
+import '../cubit/category_form_cubit.dart';
+import 'category_form_page.dart';
 
 class CategoriesPage extends StatefulWidget {
   const CategoriesPage({super.key, this.onOpenCategoryDetails});
@@ -121,10 +127,24 @@ class _AddButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: FilledButton(
-        // TODO: open the add category form.
-        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('إضافة الفئات قيد التنفيذ')),
-        ),
+        onPressed: () async {
+          final repository = context.read<CategoriesRepository>();
+          final created = await Navigator.of(context).push<CategoryEntity>(
+            MaterialPageRoute<CategoryEntity>(
+              builder: (_) => BlocProvider(
+                create: (_) => CategoryFormCubit(
+                  createCategory: CreateCategory(repository),
+                  updateCategory: UpdateCategory(repository),
+                ),
+                child: const CategoryFormPage(),
+              ),
+            ),
+          );
+
+          if (created != null && context.mounted) {
+            await context.read<CategoriesCubit>().refreshCategories();
+          }
+        },
         child: const Text('إضافة فئة'),
       ),
     );
@@ -169,7 +189,6 @@ class _ErrorView extends StatelessWidget {
     );
   }
 }
-
 
 class _LoadingList extends StatelessWidget {
   const _LoadingList();

@@ -29,32 +29,75 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
   }
 
   @override
-  Future<Either<Failure, CategoryEntity>> getCategoryById(
-    dynamic id, {
-    CancelToken? cancelToken,
-  }) async {
+  Future<Either<Failure, CategoryEntity>> getCategoryById(String id) async {
     try {
-      final items = await remoteDataSource.fetchCategories();
-      final item = items.cast<dynamic>().firstWhere(
-        (item) {
-          if (item is Map) {
-            final itemId = item['id'] ?? item['_id'] ?? item['categoryId'];
-            return itemId?.toString() == id.toString();
-          }
-          return false;
-        },
-        orElse: () => null,
-      );
-
-      if (item == null) {
-        return const Left(ServerFailure('الفئة غير موجودة'));
-      }
-
-      return Right(CategoryModel.fromJson(item));
+      final json = await remoteDataSource.fetchCategory(id);
+      return Right(CategoryModel.fromJson(json));
     } on DioException catch (e) {
       return Left(mapDioException(e));
     } catch (_) {
       return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
     }
+  }
+
+  @override
+  Future<Either<Failure, CategoryEntity>> createCategory({
+    required String name,
+    String? description,
+  }) async {
+    try {
+      final json = await remoteDataSource.createCategory(
+        _buildWritePayload(name: name, description: description),
+      );
+      return Right(CategoryModel.fromJson(json));
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (_) {
+      return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CategoryEntity>> updateCategory({
+    required String id,
+    required String name,
+    String? description,
+  }) async {
+    try {
+      final json = await remoteDataSource.updateCategory(
+        id,
+        _buildWritePayload(name: name, description: description),
+      );
+      return Right(CategoryModel.fromJson(json));
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (_) {
+      return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteCategory(String id) async {
+    try {
+      await remoteDataSource.deleteCategory(id);
+      return const Right(unit);
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (_) {
+      return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
+    }
+  }
+
+  Map<String, dynamic> _buildWritePayload({
+    required String name,
+    String? description,
+  }) {
+    final trimmedDescription = description?.trim();
+    return <String, dynamic>{
+      'name': name.trim(),
+      'description': (trimmedDescription == null || trimmedDescription.isEmpty)
+          ? null
+          : trimmedDescription,
+    };
   }
 }

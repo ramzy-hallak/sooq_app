@@ -13,9 +13,19 @@ class CategoryDetailsLoading extends CategoryDetailsState {
 }
 
 class CategoryDetailsLoaded extends CategoryDetailsState {
-  const CategoryDetailsLoaded(this.category);
+  const CategoryDetailsLoaded(
+    this.category, {
+    this.isDeleting = false,
+    this.deleteErrorMessage,
+  });
 
   final CategoryEntity category;
+  final bool isDeleting;
+  final String? deleteErrorMessage;
+}
+
+class CategoryDetailsDeleted extends CategoryDetailsState {
+  const CategoryDetailsDeleted();
 }
 
 class CategoryDetailsNotFound extends CategoryDetailsState {
