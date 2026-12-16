@@ -3,77 +3,93 @@ import 'package:dio/dio.dart';
 import '../../../../core/network/api_envelope.dart';
 import '../../../../core/network/dio_client.dart';
 
-typedef JsonMap = Map<String, dynamic>;
-
-class ProductsPageResult {
-  const ProductsPageResult({
+class PaginatedProductsPayload {
+  const PaginatedProductsPayload({
     required this.items,
-    required this.pagination,
+    required this.page,
+    required this.limit,
+    this.totalPages,
+    this.totalItems,
   });
 
-  final List<JsonMap> items;
-  final JsonMap pagination;
+  final List<Map<String, dynamic>> items;
+  final int page;
+  final int limit;
+  final int? totalPages;
+  final int? totalItems;
 }
 
 class ProductsRemoteDataSource {
-  Future<JsonMap> fetchProductById(
-  String id, {
-  CancelToken? cancelToken,
-}) async {
-  final response = await dioClient.dio.get<dynamic>(
-    '/api/products/$id',
-    cancelToken: cancelToken,
-  );
-
-  final data = unwrapData(response.data);
-  if (data is! JsonMap) {
-    throw const FormatException('Expected product details object');
-  }
-  return data;
-}
   const ProductsRemoteDataSource({required this.dioClient});
 
   final DioClient dioClient;
 
-  Future<ProductsPageResult> fetchProducts({
+  Future<PaginatedProductsPayload> fetchProducts({
     int page = 1,
     int limit = 10,
-    String? search,
-    String? categoryId,
     CancelToken? cancelToken,
   }) async {
-    final queryParameters = <String, dynamic>{
-      'page': page,
-      'limit': limit,
-      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
-      if (categoryId != null && categoryId.trim().isNotEmpty)
-        'categoryId': categoryId.trim(),
-    };
-
-    final response = await dioClient.dio.get<dynamic>(
+    final res = await dioClient.dio.get<dynamic>(
       '/api/products',
-      queryParameters: queryParameters,
+      queryParameters: <String, dynamic>{'page': page, 'limit': limit},
       cancelToken: cancelToken,
     );
+    final data = unwrapData(res.data);
 
-    final data = unwrapData(response.data);
-    if (data is! JsonMap) {
-      throw const FormatException('Expected products data object');
+    if (data is Map<String, dynamic>) {
+      final rawItems = data['items'];
+      if (rawItems is! List) {
+        throw const FormatException('Expected data.items to be a list');
+      }
+      final items = rawItems.whereType<Map<String, dynamic>>().toList();
+      final p = data['pagination'];
+      return PaginatedProductsPayload(
+        items: items,
+        page: (p is Map<String, dynamic> ? _toInt(p['page']) : null) ?? page,
+        limit: (p is Map<String, dynamic> ? _toInt(p['limit']) : null) ?? limit,
+        totalPages: p is Map<String, dynamic>
+            ? _toInt(p['totalPages'] ?? p['total_pages'])
+            : null,
+        totalItems: p is Map<String, dynamic>
+            ? _toInt(p['totalItems'] ?? p['total_items'] ?? p['total'])
+            : null,
+      );
     }
 
-    final rawItems = data['items'];
-    if (rawItems is! List) {
-      throw const FormatException('Expected data.items to be a list');
+    if (data is List) {
+      return PaginatedProductsPayload(
+        items: data.whereType<Map<String, dynamic>>().toList(),
+        page: page,
+        limit: limit,
+      );
     }
 
-    final items = rawItems.whereType<JsonMap>().toList(growable: false);
+    throw const FormatException('Expected paginated products data');
+  }
 
-    final rawPagination = data['pagination'];
-    final pagination = rawPagination is JsonMap ? rawPagination : <String, dynamic>{};
-
-    return ProductsPageResult(
-      items: items,
-      pagination: pagination,
+  Future<Map<String, dynamic>> fetchProduct(
+    String id, {
+    CancelToken? cancelToken,
+  }) async {
+    final res = await dioClient.dio.get<dynamic>(
+      '/api/products/$id',
+      cancelToken: cancelToken,
     );
+    final data = unwrapData(res.data);
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Expected a product object');
+    }
+    final nested = data['product'] ?? data['item'];
+    if (nested is Map<String, dynamic> && !data.containsKey('name')) {
+      return nested;
+    }
+    return data;
+  }
+
+  static int? _toInt(dynamic v) {
+    if (v == null) return null;
+    if (v is int) return v;
+    if (v is num) return v.toInt();
+    return int.tryParse(v.toString().trim());
   }
 }

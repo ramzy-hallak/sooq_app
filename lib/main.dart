@@ -20,6 +20,10 @@ import 'features/products/presentation/pages/products_page.dart';
 import 'l10n/app_localizations.dart';
 import 'features/categories/domain/usecases/get_category_by_id.dart';
 import 'features/categories/presentation/cubit/category_details_cubit.dart';
+
+import 'features/products/domain/usecases/get_product_by_id.dart';
+import 'features/products/presentation/cubit/product_details_cubit.dart';
+import 'features/products/presentation/pages/product_details_page.dart';
 import 'features/categories/presentation/pages/category_details_page.dart';
 
 void main() {
@@ -95,7 +99,21 @@ class _HomeShellPageState extends State<HomeShellPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final pages = <Widget>[
-      const ProductsPage(),
+      ProductsPage(
+        onOpenProductDetails: (productId) {
+          final repository = context.read<ProductsRepository>();
+          Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (_) => BlocProvider(
+                create: (_) => ProductDetailsCubit(
+                  getProductById: GetProductById(repository),
+                ),
+                child: ProductDetailsPage(productId: productId),
+              ),
+            ),
+          );
+        },
+      ),
       CategoriesPage(
         onOpenCategoryDetails: (categoryId) async {
           final repository = context.read<CategoriesRepository>();

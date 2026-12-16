@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
-import '../../../../core/error/api_error_mapper.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/network/dio_failure_mapper.dart';
 import '../../domain/entities/product_entity.dart';
 import '../../domain/repositories/products_repository.dart';
 import '../datasources/products_remote_data_source.dart';
@@ -14,27 +14,6 @@ class ProductsRepositoryImpl implements ProductsRepository {
   final ProductsRemoteDataSource remoteDataSource;
 
   @override
-  Future<Either<Failure, ProductEntity>> getProductById(
-    String productId, {
-    CancelToken? cancelToken,
-  }) async {
-    try {
-      final result = await remoteDataSource.fetchProductById(
-        productId,
-        cancelToken: cancelToken,
-      );
-
-      return Right(ProductModel.fromJson(result));
-    } on DioException catch (e) {
-      return Left(ApiErrorMapper.fromDioException(e));
-    } on FormatException {
-      return const Left(ServerFailure('تعذر قراءة بيانات المنتج بشكل سليم.'));
-    } catch (e) {
-      return Left(ApiErrorMapper.fromException(e));
-    }
-  }
-
-  @override
   Future<Either<Failure, ProductsPage>> getProducts({
     int page = 1,
     int limit = 10,
@@ -43,27 +22,73 @@ class ProductsRepositoryImpl implements ProductsRepository {
     CancelToken? cancelToken,
   }) async {
     try {
-      final result = await remoteDataSource.fetchProducts(
+      final payload = await remoteDataSource.fetchProducts(
         page: page,
         limit: limit,
-        search: search,
-        categoryId: categoryId,
         cancelToken: cancelToken,
       );
 
-      final products = result.items
-          .map(ProductModel.fromJson)
+      var products = payload.items
+          .map<ProductEntity>(ProductModel.fromJson)
           .toList(growable: false);
 
+      if (categoryId != null && categoryId.trim().isNotEmpty) {
+        final targetCat = categoryId.trim();
+        products = products
+            .where((p) => p.categoryId == targetCat)
+            .toList(growable: false);
+      }
+
+      if (search != null && search.trim().isNotEmpty) {
+        final query = search.trim().toLowerCase();
+        products = products
+            .where(
+              (p) =>
+                  p.name.toLowerCase().contains(query) ||
+                  (p.description?.toLowerCase().contains(query) ?? false),
+            )
+            .toList(growable: false);
+      }
+
+      final totalItems = payload.totalItems ?? products.length;
+      final totalPages =
+          payload.totalPages ??
+          (limit > 0 && totalItems > 0 ? (totalItems / limit).ceil() : 1);
+
       return Right(
-        ProductsPage(items: products, pagination: result.pagination),
+        ProductsPage(
+          items: products,
+          pagination: <String, dynamic>{
+            'page': payload.page,
+            'limit': payload.limit,
+            'total': totalItems,
+            'totalItems': totalItems,
+            'totalPages': totalPages,
+          },
+        ),
       );
     } on DioException catch (e) {
-      return Left(ApiErrorMapper.fromDioException(e));
-    } on FormatException {
-      return const Left(ServerFailure('تعذر قراءة بيانات المنتجات بشكل سليم.'));
-    } catch (e) {
-      return Left(ApiErrorMapper.fromException(e));
+      return Left(mapDioException(e));
+    } catch (_) {
+      return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ProductEntity>> getProductById(
+    String id, {
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final json = await remoteDataSource.fetchProduct(
+        id,
+        cancelToken: cancelToken,
+      );
+      return Right(ProductModel.fromJson(json));
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (_) {
+      return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
     }
   }
 }

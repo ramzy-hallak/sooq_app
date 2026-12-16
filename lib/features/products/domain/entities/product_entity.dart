@@ -4,9 +4,9 @@ class ProductEntity {
     required this.name,
     required this.price,
     required this.quantity,
-    this.description,
     this.categoryId,
-    this.imageUrl,
+    this.categoryName,
+    this.description,
     this.createdAt,
     this.updatedAt,
   });
@@ -15,9 +15,9 @@ class ProductEntity {
   final String name;
   final String price;
   final int quantity;
-  final String? description;
   final String? categoryId;
-  final String? imageUrl;
+  final String? categoryName;
+  final String? description;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 }

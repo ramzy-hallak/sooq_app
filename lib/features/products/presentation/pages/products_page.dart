@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../domain/entities/product_entity.dart';
-import '../cubit/products_cubit.dart';
-import '../cubit/products_state.dart';
+import 'package:sooq_app/features/products/domain/entities/product_entity.dart';
+import 'package:sooq_app/features/products/presentation/cubit/products_cubit.dart';
+import 'package:sooq_app/features/products/presentation/cubit/products_state.dart';
 
 class ProductsPage extends StatefulWidget {
-  const ProductsPage({super.key});
+  const ProductsPage({super.key, this.onOpenProductDetails});
+
+  final ValueChanged<String>? onOpenProductDetails;
 
   @override
   State<ProductsPage> createState() => _ProductsPageState();
@@ -87,7 +88,10 @@ class _ProductsPageState extends State<ProductsPage> {
                           const SizedBox(height: 12),
                           ElevatedButton(
                             onPressed: () {
-                              context.read<ProductsCubit>().loadProducts();
+                              context.read<ProductsCubit>().loadProducts(
+                                page: state.page,
+                                limit: state.limit,
+                              );
                             },
                             child: const Text('إعادة المحاولة'),
                           ),
@@ -99,8 +103,7 @@ class _ProductsPageState extends State<ProductsPage> {
 
                 if (state.products.isEmpty) {
                   return RefreshIndicator(
-                    onRefresh: () =>
-                        context.read<ProductsCubit>().loadProducts(),
+                    onRefresh: () => context.read<ProductsCubit>().refresh(),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: const [
@@ -111,19 +114,71 @@ class _ProductsPageState extends State<ProductsPage> {
                   );
                 }
 
-                return RefreshIndicator(
-                  onRefresh: () => context.read<ProductsCubit>().loadProducts(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                return Column(
+                  children: [
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh: () =>
+                            context.read<ProductsCubit>().refresh(),
+                        child: ListView.separated(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          itemCount: state.products.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final product = state.products[index];
+                            return _ProductCard(
+                              product: product,
+                              onTap: () =>
+                                  widget.onOpenProductDetails?.call(product.id),
+                            );
+                          },
+                        ),
+                      ),
                     ),
-                    itemCount: state.products.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      return _ProductCard(product: state.products[index]);
-                    },
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          TextButton.icon(
+                            onPressed: state.page > 1
+                                ? () => context
+                                      .read<ProductsCubit>()
+                                      .loadProducts(
+                                        page: state.page - 1,
+                                        limit: state.limit,
+                                      )
+                                : null,
+                            icon: const Icon(Icons.chevron_left),
+                            label: const Text('السابق'),
+                          ),
+                          Text(
+                            state.totalPages != null
+                                ? 'صفحة ${state.page} من ${state.totalPages}'
+                                : 'صفحة ${state.page}',
+                          ),
+                          TextButton.icon(
+                            onPressed: state.hasNextPage
+                                ? () => context
+                                      .read<ProductsCubit>()
+                                      .loadProducts(
+                                        page: state.page + 1,
+                                        limit: state.limit,
+                                      )
+                                : null,
+                            icon: const Icon(Icons.chevron_right),
+                            label: const Text('التالي'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -135,20 +190,26 @@ class _ProductsPageState extends State<ProductsPage> {
 }
 
 class _ProductCard extends StatelessWidget {
-  const _ProductCard({required this.product});
+  const _ProductCard({required this.product, this.onTap});
 
   final ProductEntity product;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
+        onTap: onTap,
         title: Text(product.name),
-        subtitle: Text(
-          product.description ?? '',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
+        subtitle:
+            (product.description != null &&
+                product.description!.trim().isNotEmpty)
+            ? Text(
+                product.description!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              )
+            : null,
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
