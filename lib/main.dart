@@ -17,6 +17,9 @@ import 'features/products/domain/usecases/get_products.dart';
 import 'features/products/presentation/cubit/products_cubit.dart';
 import 'features/products/presentation/pages/products_page.dart';
 import 'l10n/app_localizations.dart';
+import 'features/categories/domain/usecases/get_category_by_id.dart';
+import 'features/categories/presentation/cubit/category_details_cubit.dart';
+import 'features/categories/presentation/pages/category_details_page.dart';
 
 void main() {
   final dioClient = DioClient();
@@ -90,7 +93,25 @@ class _HomeShellPageState extends State<HomeShellPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final pages = <Widget>[const ProductsPage(), const CategoriesPage()];
+    final pages = <Widget>[
+      const ProductsPage(),
+      CategoriesPage(
+        onOpenCategoryDetails: (categoryId) {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => BlocProvider(
+                create: (_) => CategoryDetailsCubit(
+                  getCategoryById: GetCategoryById(
+                    context.read<CategoriesRepository>(),
+                  ),
+                ),
+                child: CategoryDetailsPage(categoryId: categoryId),
+              ),
+            ),
+          );
+        },
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(

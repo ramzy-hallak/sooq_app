@@ -5,7 +5,10 @@ import '../cubit/categories_cubit.dart';
 import '../cubit/categories_state.dart';
 
 class CategoriesPage extends StatefulWidget {
-  const CategoriesPage({super.key});
+  const CategoriesPage({super.key, this.onOpenCategoryDetails});
+
+  /// يستقبل UUID الخاص بالفئة لفتح شاشة التفاصيل
+  final ValueChanged<String>? onOpenCategoryDetails;
 
   @override
   State<CategoriesPage> createState() => _CategoriesPageState();
@@ -27,18 +30,34 @@ class _CategoriesPageState extends State<CategoriesPage> {
         CategoriesInitial() || CategoriesLoading() => const _LoadingList(),
         CategoriesEmpty() => const _EmptyView(),
         CategoriesError(:final message) => _ErrorView(message: message),
-        CategoriesLoaded(:final categories) => ListView.separated(
-          padding: const EdgeInsetsDirectional.only(bottom: 16),
-          // Index 0 is the "add" button, as in the design.
-          itemCount: categories.length + 1,
-          separatorBuilder: (_, __) => const SizedBox(height: 11),
-          itemBuilder: (context, index) {
-            if (index == 0) return const _AddButton();
-            final category = categories[index - 1];
-            return _InfoCard(
-              title: category.name,
-            );
-          },
+        CategoriesLoaded(:final categories) => RefreshIndicator(
+          onRefresh: () => context.read<CategoriesCubit>().refreshCategories(),
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsetsDirectional.only(bottom: 16),
+            // Index 0 is the "add" button, as in the design.
+            itemCount: categories.length + 1,
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return const Padding(
+                  padding: EdgeInsetsDirectional.only(bottom: 11),
+                  child: _AddButton(),
+                );
+              }
+              final category = categories[index - 1];
+              final isLast = index == categories.length;
+              return Padding(
+                padding: EdgeInsetsDirectional.only(bottom: isLast ? 0 : 11),
+                child: _InfoCard(
+                  title: category.name,
+                  subtitle: category.description?.trim(),
+                  onTap: widget.onOpenCategoryDetails == null
+                      ? null
+                      : () => widget.onOpenCategoryDetails!(category.id),
+                ),
+              );
+            },
+          ),
         ),
       },
     );
@@ -46,10 +65,11 @@ class _CategoriesPageState extends State<CategoriesPage> {
 }
 
 class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.title, this.subtitle});
+  const _InfoCard({required this.title, this.subtitle, this.onTap});
 
   final String title;
   final String? subtitle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -57,17 +77,36 @@ class _InfoCard extends StatelessWidget {
     final subtitle = this.subtitle;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: textTheme.titleMedium),
-            if (subtitle != null && subtitle.isNotEmpty) ...[
-              const SizedBox(height: 5),
-              Text(subtitle, style: textTheme.bodyMedium),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(title, style: textTheme.titleMedium),
+                    if (subtitle != null && subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        subtitle,
+                        style: textTheme.bodyMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (onTap != null) ...[
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -97,12 +136,16 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      children: const [
-        _InfoCard(title: 'لا توجد فئات بعد'),
-        SizedBox(height: 11),
-        _AddButton(),
-      ],
+    return RefreshIndicator(
+      onRefresh: () => context.read<CategoriesCubit>().refreshCategories(),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: const [
+          _InfoCard(title: 'لا توجد فئات بعد'),
+          SizedBox(height: 11),
+          _AddButton(),
+        ],
+      ),
     );
   }
 }
@@ -126,6 +169,7 @@ class _ErrorView extends StatelessWidget {
     );
   }
 }
+
 
 class _LoadingList extends StatelessWidget {
   const _LoadingList();

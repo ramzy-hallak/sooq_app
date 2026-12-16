@@ -11,11 +11,16 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   final GetCategories _getCategories;
 
   Future<void> loadCategories() async {
-    // Ignore repeated calls while a request is already running.
     if (state is CategoriesLoading) return;
-
     emit(const CategoriesLoading());
+    await _fetchCategories();
+  }
 
+  Future<void> refreshCategories() async {
+    await _fetchCategories();
+  }
+
+  Future<void> _fetchCategories() async {
     final result = await _getCategories();
     if (isClosed) return;
 
