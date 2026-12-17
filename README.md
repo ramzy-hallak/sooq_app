@@ -9,9 +9,9 @@ A Flutter marketplace app for browsing product categories and products, built wi
 |---|---|
 | Project setup & architecture | ✅ Done |
 | Categories (list from API) | ✅ Done |
-| Products (list & details) | 🚧 In progress |
-| Search, filter & pagination | ⏳ Planned |
-| Add / edit / delete products | ⏳ Planned |
+| Products (list & details) | ✅ Done |
+| Search, filter & pagination | ✅ Done |
+| Add / edit / delete products | ✅ Done |
 | UI polish to match Figma design | ⏳ Planned |
 
 ## 🏗️ Architecture
@@ -49,6 +49,9 @@ The API base URL is passed at build time with `--dart-define`, so nothing is har
 
 - `GET /api/categories`
 - `GET /api/products`
+- `POST /api/products`
+- `PUT /api/products/:id`
+- `DELETE /api/products/:id`
 
 ## 🧪 Testing
 

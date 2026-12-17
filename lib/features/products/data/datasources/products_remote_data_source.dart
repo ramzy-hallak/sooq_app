@@ -116,6 +116,74 @@ class ProductsRemoteDataSource {
     return data;
   }
 
+  Future<Map<String, dynamic>> createProduct({
+    required String name,
+    String? description,
+    required num price,
+    required int quantity,
+    required String categoryId,
+  }) async {
+    final body = <String, dynamic>{
+      'name': name.trim(),
+      'price': price,
+      'quantity': quantity,
+      'categoryId': categoryId.trim(),
+    };
+    final trimmedDescription = description?.trim();
+    if (trimmedDescription != null && trimmedDescription.isNotEmpty) {
+      body['description'] = trimmedDescription;
+    }
+
+    final res = await dioClient.dio.post<dynamic>('/api/products', data: body);
+    final data = unwrapData(res.data);
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Expected created product object');
+    }
+    final nested = data['product'] ?? data['item'];
+    if (nested is Map<String, dynamic> && !data.containsKey('name')) {
+      return nested;
+    }
+    return data;
+  }
+
+  Future<Map<String, dynamic>> updateProduct({
+    required String id,
+    required String name,
+    String? description,
+    required num price,
+    required int quantity,
+    required String categoryId,
+  }) async {
+    final trimmedDescription = description?.trim();
+    final body = <String, dynamic>{
+      'name': name.trim(),
+      'description': (trimmedDescription == null || trimmedDescription.isEmpty)
+          ? null
+          : trimmedDescription,
+      'price': price,
+      'quantity': quantity,
+      'categoryId': categoryId.trim(),
+    };
+
+    final res = await dioClient.dio.put<dynamic>(
+      '/api/products/$id',
+      data: body,
+    );
+    final data = unwrapData(res.data);
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Expected updated product object');
+    }
+    final nested = data['product'] ?? data['item'];
+    if (nested is Map<String, dynamic> && !data.containsKey('name')) {
+      return nested;
+    }
+    return data;
+  }
+
+  Future<void> deleteProduct(String id) async {
+    await dioClient.dio.delete<dynamic>('/api/products/$id');
+  }
+
   static int? _toInt(dynamic v) {
     if (v == null) return null;
     if (v is int) return v;

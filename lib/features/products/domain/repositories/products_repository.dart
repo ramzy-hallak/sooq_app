@@ -21,4 +21,23 @@ abstract class ProductsRepository {
     num? minPrice,
     num? maxPrice,
   });
+
+  Future<Either<Failure, ProductEntity>> createProduct({
+    required String name,
+    String? description,
+    required num price,
+    required int quantity,
+    required String categoryId,
+  });
+
+  Future<Either<Failure, ProductEntity>> updateProduct({
+    required String id,
+    required String name,
+    String? description,
+    required num price,
+    required int quantity,
+    required String categoryId,
+  });
+
+  Future<Either<Failure, Unit>> deleteProduct(String id);
 }
