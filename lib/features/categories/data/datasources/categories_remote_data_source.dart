@@ -70,10 +70,7 @@ class CategoriesRemoteDataSource {
     return data;
   }
 
-  Future<void> deleteCategory(
-    String id, {
-    CancelToken? cancelToken,
-  }) async {
+  Future<void> deleteCategory(String id, {CancelToken? cancelToken}) async {
     await dioClient.dio.delete<dynamic>(
       '/api/categories/$id',
       cancelToken: cancelToken,

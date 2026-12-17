@@ -6,14 +6,11 @@ import 'package:sooq_app/core/error/failures.dart';
 import 'package:sooq_app/features/categories/domain/entities/category_entity.dart';
 import 'package:sooq_app/features/categories/domain/repositories/categories_repository.dart';
 import 'package:sooq_app/features/categories/domain/usecases/get_categories.dart';
-import 'package:sooq_app/features/categories/domain/usecases/get_category_by_id.dart';
-import 'package:sooq_app/features/categories/domain/usecases/delete_category.dart';
 import 'package:sooq_app/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:sooq_app/features/categories/presentation/pages/categories_page.dart';
 import 'package:sooq_app/features/products/domain/entities/product_entity.dart';
 import 'package:sooq_app/features/products/domain/repositories/products_repository.dart';
 import 'package:sooq_app/features/products/domain/usecases/create_product.dart';
-import 'package:sooq_app/features/products/domain/usecases/delete_product.dart';
 import 'package:sooq_app/features/products/domain/usecases/get_product_by_id.dart';
 import 'package:sooq_app/features/products/domain/usecases/get_products.dart';
 import 'package:sooq_app/features/products/domain/usecases/update_product.dart';
@@ -58,10 +55,10 @@ class _FakeCategoriesRepository implements CategoriesRepository {
 }
 
 class _FakeProductsRepository implements ProductsRepository {
-  _FakeProductsRepository({required this.products, this.product = _product});
+  _FakeProductsRepository({required this.products});
 
   final Either<Failure, ProductsPage> products;
-  final ProductEntity product;
+  final ProductEntity product = _product;
   final List<GetProductsParams> requests = [];
 
   @override

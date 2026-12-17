@@ -189,5 +189,24 @@ void main() {
         );
       },
     );
+
+    test('maps an unavailable connection to NetworkFailure', () async {
+      final repository = ProductsRepositoryImpl(
+        remoteDataSource: _FakeProductsRemoteDataSource(
+          errorToThrow: DioException(
+            requestOptions: RequestOptions(path: '/api/products'),
+            type: DioExceptionType.connectionError,
+          ),
+        ),
+      );
+
+      final result = await repository.getProducts();
+
+      expect(result.isLeft(), isTrue);
+      result.fold(
+        (failure) => expect(failure, isA<NetworkFailure>()),
+        (_) => fail('Expected Left(NetworkFailure)'),
+      );
+    });
   });
 }
