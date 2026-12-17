@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:sooq_app/core/error/failures.dart';
@@ -21,6 +23,8 @@ class FakeCategoriesRepository implements CategoriesRepository {
   Either<Failure, CategoryEntity>? createResult;
   Either<Failure, CategoryEntity>? updateResult;
   Either<Failure, Unit>? deleteResult;
+  Completer<Either<Failure, CategoryEntity>>? createCompleter;
+  int createCalls = 0;
 
   @override
   Future<Either<Failure, List<CategoryEntity>>> getCategories() async {
@@ -37,7 +41,8 @@ class FakeCategoriesRepository implements CategoriesRepository {
     required String name,
     String? description,
   }) async {
-    return createResult!;
+    createCalls++;
+    return createCompleter?.future ?? createResult!;
   }
 
   @override
@@ -122,6 +127,28 @@ void main() {
   });
 
   group('CategoryFormCubit (Create & Update)', () {
+    test('a pending category submission is sent only once', () async {
+      fakeRepository.createCompleter =
+          Completer<Either<Failure, CategoryEntity>>();
+      final cubit = CategoryFormCubit(
+        createCategory: CreateCategory(fakeRepository),
+        updateCategory: UpdateCategory(fakeRepository),
+      );
+      addTearDown(cubit.close);
+
+      final firstSubmit = cubit.submit(name: 'Accessories');
+      final duplicateSubmit = cubit.submit(name: 'Accessories');
+
+      expect(fakeRepository.createCalls, 1);
+      expect(cubit.state, isA<CategoryFormSubmitting>());
+
+      fakeRepository.createCompleter!.complete(const Right(sampleCategory));
+      await Future.wait([firstSubmit, duplicateSubmit]);
+
+      expect(fakeRepository.createCalls, 1);
+      expect(cubit.state, isA<CategoryFormSuccess>());
+    });
+
     test(
       'يصدر CategoryFormSubmitting ثم CategoryFormSuccess عند نجاح الإضافة',
       () async {
@@ -331,4 +358,3 @@ void main() {
     );
   });
 }
- 
