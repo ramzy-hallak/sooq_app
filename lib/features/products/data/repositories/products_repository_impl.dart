@@ -73,4 +73,66 @@ class ProductsRepositoryImpl implements ProductsRepository {
       return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
     }
   }
+
+  @override
+  Future<Either<Failure, ProductEntity>> createProduct({
+    required String name,
+    String? description,
+    required num price,
+    required int quantity,
+    required String categoryId,
+  }) async {
+    try {
+      final json = await remoteDataSource.createProduct(
+        name: name,
+        description: description,
+        price: price,
+        quantity: quantity,
+        categoryId: categoryId,
+      );
+      return Right(ProductModel.fromJson(json));
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (_) {
+      return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ProductEntity>> updateProduct({
+    required String id,
+    required String name,
+    String? description,
+    required num price,
+    required int quantity,
+    required String categoryId,
+  }) async {
+    try {
+      final json = await remoteDataSource.updateProduct(
+        id: id,
+        name: name,
+        description: description,
+        price: price,
+        quantity: quantity,
+        categoryId: categoryId,
+      );
+      return Right(ProductModel.fromJson(json));
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (_) {
+      return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteProduct(String id) async {
+    try {
+      await remoteDataSource.deleteProduct(id);
+      return const Right(unit);
+    } on DioException catch (e) {
+      return Left(mapDioException(e));
+    } catch (_) {
+      return const Left(ServerFailure('استجابة غير صالحة من الخادم'));
+    }
+  }
 }

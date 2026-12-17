@@ -103,6 +103,19 @@ class ProductsCubit extends Cubit<ProductsState> {
   /// Repeats the last requested page. Used for pull-to-refresh and retry.
   Future<void> refresh() => loadProducts(page: _targetPage);
 
+  /// Refreshes after a successful mutation without discarding the active query.
+  /// If the last item on the current page was removed, move to the prior page.
+  Future<void> refreshAfterMutation() async {
+    final requestedPage = state.page;
+    await loadProducts(page: requestedPage);
+    if (!isClosed &&
+        state.status == ProductsStatus.success &&
+        state.products.isEmpty &&
+        state.page > 1) {
+      await loadProducts(page: state.page - 1);
+    }
+  }
+
   Future<void> _load({
     required int page,
     required String search,

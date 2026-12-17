@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 /// Text field style from the Figma design: 48 px high, 13 px radius.
 InputDecoration appInputDecoration(
   BuildContext context, {
+  String? labelText,
   String? hintText,
   String? errorText,
   Widget? suffixIcon,
@@ -15,6 +16,7 @@ InputDecoration appInputDecoration(
   );
 
   return InputDecoration(
+    labelText: labelText,
     hintText: hintText,
     errorText: errorText,
     suffixIcon: suffixIcon,

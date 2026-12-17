@@ -14,9 +14,14 @@ import 'features/products/data/datasources/products_remote_data_source.dart';
 import 'features/products/data/repositories/products_repository_impl.dart';
 import 'features/products/domain/repositories/products_repository.dart'
     hide ProductsPage;
+import 'features/products/domain/entities/product_entity.dart';
+import 'features/products/domain/usecases/create_product.dart';
+import 'features/products/domain/usecases/update_product.dart';
 import 'features/products/domain/usecases/get_products.dart';
 import 'features/products/presentation/cubit/products_cubit.dart';
 import 'features/products/presentation/pages/products_page.dart';
+import 'features/products/presentation/cubit/product_form_cubit.dart';
+import 'features/products/presentation/pages/product_form_page.dart';
 import 'l10n/app_localizations.dart';
 import 'features/categories/domain/usecases/get_category_by_id.dart';
 import 'features/categories/presentation/cubit/category_details_cubit.dart';
@@ -95,15 +100,34 @@ class HomeShellPage extends StatefulWidget {
 class _HomeShellPageState extends State<HomeShellPage> {
   int _selectedIndex = 0;
 
+  Future<ProductEntity?> _openProductForm() {
+    final repository = context.read<ProductsRepository>();
+    final categoriesCubit = context.read<CategoriesCubit>();
+    return Navigator.of(context).push<ProductEntity>(
+      MaterialPageRoute<ProductEntity>(
+        builder: (_) => BlocProvider.value(
+          value: categoriesCubit,
+          child: BlocProvider(
+            create: (_) => ProductFormCubit(
+              createProduct: CreateProduct(repository),
+              updateProduct: UpdateProduct(repository),
+            ),
+            child: const ProductFormPage(),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final pages = <Widget>[
       ProductsPage(
-        onOpenProductDetails: (productId) {
+        onOpenProductDetails: (productId) async {
           final repository = context.read<ProductsRepository>();
-          Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
+          final hasChanges = await Navigator.of(context).push<bool>(
+            MaterialPageRoute<bool>(
               builder: (_) => BlocProvider(
                 create: (_) => ProductDetailsCubit(
                   getProductById: GetProductById(repository),
@@ -112,6 +136,9 @@ class _HomeShellPageState extends State<HomeShellPage> {
               ),
             ),
           );
+          if (hasChanges == true && context.mounted) {
+            await context.read<ProductsCubit>().refreshAfterMutation();
+          }
         },
       ),
       CategoriesPage(
@@ -144,12 +171,11 @@ class _HomeShellPageState extends State<HomeShellPage> {
         actions: [
           if (_selectedIndex == 0)
             IconButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const AddProductPlaceholderPage(),
-                  ),
-                );
+              onPressed: () async {
+                final product = await _openProductForm();
+                if (product != null && context.mounted) {
+                  await context.read<ProductsCubit>().refreshAfterMutation();
+                }
               },
               icon: const Icon(Icons.add),
               tooltip: l10n.addProduct,
@@ -176,21 +202,6 @@ class _HomeShellPageState extends State<HomeShellPage> {
             label: l10n.categoriesTab,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class AddProductPlaceholderPage extends StatelessWidget {
-  const AddProductPlaceholderPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).addProduct)),
-      body: const Padding(
-        padding: EdgeInsetsDirectional.all(16),
-        child: Text('نموذج إضافة منتج'),
       ),
     );
   }
