@@ -19,36 +19,24 @@ class ProductsRepositoryImpl implements ProductsRepository {
     int limit = 10,
     String? search,
     String? categoryId,
-    CancelToken? cancelToken,
+    num? minPrice,
+    num? maxPrice,
   }) async {
     try {
+      // Search and filters are applied by the server. Filtering the page again
+      // here would hide results and break the pagination numbers.
       final payload = await remoteDataSource.fetchProducts(
         page: page,
         limit: limit,
-        cancelToken: cancelToken,
+        search: search,
+        categoryId: categoryId,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
       );
 
-      var products = payload.items
+      final products = payload.items
           .map<ProductEntity>(ProductModel.fromJson)
           .toList(growable: false);
-
-      if (categoryId != null && categoryId.trim().isNotEmpty) {
-        final targetCat = categoryId.trim();
-        products = products
-            .where((p) => p.categoryId == targetCat)
-            .toList(growable: false);
-      }
-
-      if (search != null && search.trim().isNotEmpty) {
-        final query = search.trim().toLowerCase();
-        products = products
-            .where(
-              (p) =>
-                  p.name.toLowerCase().contains(query) ||
-                  (p.description?.toLowerCase().contains(query) ?? false),
-            )
-            .toList(growable: false);
-      }
 
       final totalItems = payload.totalItems ?? products.length;
       final totalPages =
@@ -75,15 +63,9 @@ class ProductsRepositoryImpl implements ProductsRepository {
   }
 
   @override
-  Future<Either<Failure, ProductEntity>> getProductById(
-    String id, {
-    CancelToken? cancelToken,
-  }) async {
+  Future<Either<Failure, ProductEntity>> getProductById(String id) async {
     try {
-      final json = await remoteDataSource.fetchProduct(
-        id,
-        cancelToken: cancelToken,
-      );
+      final json = await remoteDataSource.fetchProduct(id);
       return Right(ProductModel.fromJson(json));
     } on DioException catch (e) {
       return Left(mapDioException(e));

@@ -27,11 +27,39 @@ class ProductsRemoteDataSource {
   Future<PaginatedProductsPayload> fetchProducts({
     int page = 1,
     int limit = 10,
+    String? search,
+    String? categoryId,
+    num? minPrice,
+    num? maxPrice,
     CancelToken? cancelToken,
   }) async {
+    final safeLimit = limit.clamp(1, 100);
+    final queryParameters = <String, dynamic>{
+      'page': page < 1 ? 1 : page,
+      'limit': safeLimit,
+    };
+
+    final trimmedSearch = search?.trim();
+    if (trimmedSearch != null && trimmedSearch.isNotEmpty) {
+      queryParameters['search'] = trimmedSearch;
+    }
+
+    final trimmedCategoryId = categoryId?.trim();
+    if (trimmedCategoryId != null && trimmedCategoryId.isNotEmpty) {
+      queryParameters['categoryId'] = trimmedCategoryId;
+    }
+
+    if (minPrice != null) {
+      queryParameters['minPrice'] = minPrice;
+    }
+
+    if (maxPrice != null) {
+      queryParameters['maxPrice'] = maxPrice;
+    }
+
     final res = await dioClient.dio.get<dynamic>(
       '/api/products',
-      queryParameters: <String, dynamic>{'page': page, 'limit': limit},
+      queryParameters: queryParameters,
       cancelToken: cancelToken,
     );
     final data = unwrapData(res.data);
@@ -46,7 +74,9 @@ class ProductsRemoteDataSource {
       return PaginatedProductsPayload(
         items: items,
         page: (p is Map<String, dynamic> ? _toInt(p['page']) : null) ?? page,
-        limit: (p is Map<String, dynamic> ? _toInt(p['limit']) : null) ?? limit,
+        limit:
+            (p is Map<String, dynamic> ? _toInt(p['limit']) : null) ??
+            safeLimit,
         totalPages: p is Map<String, dynamic>
             ? _toInt(p['totalPages'] ?? p['total_pages'])
             : null,
@@ -60,7 +90,7 @@ class ProductsRemoteDataSource {
       return PaginatedProductsPayload(
         items: data.whereType<Map<String, dynamic>>().toList(),
         page: page,
-        limit: limit,
+        limit: safeLimit,
       );
     }
 

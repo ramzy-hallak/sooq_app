@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/error/failures.dart';
@@ -12,15 +11,14 @@ class ProductsPage {
 }
 
 abstract class ProductsRepository {
-  Future<Either<Failure, ProductEntity>> getProductById(
-    String id, {
-    CancelToken? cancelToken,
-  });
+  Future<Either<Failure, ProductEntity>> getProductById(String id);
+
   Future<Either<Failure, ProductsPage>> getProducts({
     int page = 1,
     int limit = 10,
     String? search,
     String? categoryId,
-    CancelToken? cancelToken,
+    num? minPrice,
+    num? maxPrice,
   });
 }

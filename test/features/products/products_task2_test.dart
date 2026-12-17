@@ -22,6 +22,10 @@ class _FakeProductsRemoteDataSource extends ProductsRemoteDataSource {
   Future<PaginatedProductsPayload> fetchProducts({
     int page = 1,
     int limit = 10,
+    String? search,
+    String? categoryId,
+    num? minPrice,
+    num? maxPrice,
     CancelToken? cancelToken,
   }) async {
     if (errorToThrow != null) {

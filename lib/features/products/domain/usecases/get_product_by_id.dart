@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:sooq_app/core/error/failures.dart';
 import 'package:sooq_app/features/products/domain/entities/product_entity.dart';
@@ -9,10 +8,7 @@ class GetProductById {
 
   final ProductsRepository _repository;
 
-  Future<Either<Failure, ProductEntity>> call(
-    String id, {
-    CancelToken? cancelToken,
-  }) {
-    return _repository.getProductById(id, cancelToken: cancelToken);
+  Future<Either<Failure, ProductEntity>> call(String id) {
+    return _repository.getProductById(id);
   }
 }

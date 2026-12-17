@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 
 import '../../../../core/error/failures.dart';
@@ -10,14 +9,16 @@ class GetProductsParams {
     this.limit = 10,
     this.search,
     this.categoryId,
-    this.cancelToken,
+    this.minPrice,
+    this.maxPrice,
   });
 
   final int page;
   final int limit;
   final String? search;
   final String? categoryId;
-  final CancelToken? cancelToken;
+  final num? minPrice;
+  final num? maxPrice;
 }
 
 class GetProducts {
@@ -31,7 +32,8 @@ class GetProducts {
       limit: params.limit,
       search: params.search,
       categoryId: params.categoryId,
-      cancelToken: params.cancelToken,
+      minPrice: params.minPrice,
+      maxPrice: params.maxPrice,
     );
   }
 }
