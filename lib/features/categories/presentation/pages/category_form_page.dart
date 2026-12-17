@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/theme/app_input_decoration.dart';
+
 import '../../domain/entities/category_entity.dart';
 import '../cubit/category_form_cubit.dart';
 import '../cubit/category_form_state.dart';
@@ -75,68 +77,76 @@ class _CategoryFormPageState extends State<CategoryFormPage> {
 
         return Scaffold(
           appBar: AppBar(title: Text(_isEditing ? 'تعديل الفئة' : 'إضافة فئة')),
-          body: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsetsDirectional.all(16),
-              children: [
-                if (failure != null &&
-                    nameServerError == null &&
-                    descriptionServerError == null) ...[
-                  Card(
-                    color: Theme.of(context).colorScheme.errorContainer,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.all(12),
-                      child: Text(
-                        failure.message,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onErrorContainer,
+          body: SafeArea(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsetsDirectional.all(16),
+                children: [
+                  if (failure != null &&
+                      nameServerError == null &&
+                      descriptionServerError == null) ...[
+                    Card(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.all(12),
+                        child: Text(
+                          failure.message,
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onErrorContainer,
+                          ),
                         ),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                  ],
+                  TextFormField(
+                    controller: _nameController,
+                    enabled: !isSubmitting,
+                    textInputAction: TextInputAction.next,
+                    decoration: appInputDecoration(
+                      context,
+                      labelText: 'اسم الفئة *',
+                      hintText: 'مثال: Accessories',
+                    ),
+                    forceErrorText: nameServerError,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'يرجى إدخال اسم الفئة';
+                      }
+                      return null;
+                    },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _descriptionController,
+                    enabled: !isSubmitting,
+                    maxLines: 3,
+                    textInputAction: TextInputAction.done,
+                    decoration: appInputDecoration(
+                      context,
+                      labelText: 'الوصف (اختياري)',
+                      hintText: 'مثال: Useful accessories',
+                    ),
+                    forceErrorText: descriptionServerError,
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: isSubmitting ? null : _onSubmit,
+                    child: isSubmitting
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(_isEditing ? 'حفظ التعديلات' : 'إضافة الفئة'),
+                  ),
                 ],
-                TextFormField(
-                  controller: _nameController,
-                  enabled: !isSubmitting,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'اسم الفئة *',
-                    hintText: 'مثال: Accessories',
-                  ),
-                  forceErrorText: nameServerError,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'يرجى إدخال اسم الفئة';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _descriptionController,
-                  enabled: !isSubmitting,
-                  maxLines: 3,
-                  textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: 'الوصف (اختياري)',
-                    hintText: 'مثال: Useful accessories',
-                  ),
-                  forceErrorText: descriptionServerError,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: isSubmitting ? null : _onSubmit,
-                  child: isSubmitting
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(_isEditing ? 'حفظ التعديلات' : 'إضافة الفئة'),
-                ),
-              ],
+              ),
             ),
           ),
         );

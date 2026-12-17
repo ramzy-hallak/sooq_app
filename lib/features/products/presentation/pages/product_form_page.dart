@@ -148,110 +148,119 @@ class _ProductFormPageState extends State<ProductFormPage> {
           appBar: AppBar(
             title: Text(_isEditing ? 'تعديل المنتج' : 'إضافة منتج'),
           ),
-          body: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsetsDirectional.all(16),
-              children: [
-                if (failure != null) ...[
-                  _ErrorCard(message: failure.message),
-                  const SizedBox(height: 12),
-                ],
-                TextFormField(
-                  controller: _nameController,
-                  enabled: !isSubmitting,
-                  textInputAction: TextInputAction.next,
-                  decoration: appInputDecoration(
-                    context,
-                    labelText: 'اسم المنتج *',
-                  ),
-                  forceErrorText: failure?.errorForField('name'),
-                  onChanged: (_) =>
-                      context.read<ProductFormCubit>().clearFailure(),
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? 'يرجى إدخال اسم المنتج'
-                      : null,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _descriptionController,
-                  enabled: !isSubmitting,
-                  maxLines: 3,
-                  textInputAction: TextInputAction.next,
-                  decoration: appInputDecoration(
-                    context,
-                    labelText: 'الوصف (اختياري)',
-                  ),
-                  forceErrorText: failure?.errorForField('description'),
-                  onChanged: (_) =>
-                      context.read<ProductFormCubit>().clearFailure(),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _priceController,
-                  enabled: !isSubmitting,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+          body: SafeArea(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsetsDirectional.all(16),
+                children: [
+                  if (failure != null) ...[
+                    _ErrorCard(message: failure.message),
+                    const SizedBox(height: 12),
                   ],
-                  decoration: appInputDecoration(context, labelText: 'السعر *'),
-                  forceErrorText: failure?.errorForField('price'),
-                  onChanged: (_) =>
-                      context.read<ProductFormCubit>().clearFailure(),
-                  validator: (value) {
-                    final price = num.tryParse(value?.trim() ?? '');
-                    if (price == null || !price.isFinite) {
-                      return 'يرجى إدخال سعر صحيح';
-                    }
-                    if (price < 0) return 'السعر لا يمكن أن يكون سالباً';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _quantityController,
-                  enabled: !isSubmitting,
-                  keyboardType: TextInputType.number,
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: appInputDecoration(
-                    context,
-                    labelText: 'الكمية *',
+                  TextFormField(
+                    controller: _nameController,
+                    enabled: !isSubmitting,
+                    textInputAction: TextInputAction.next,
+                    decoration: appInputDecoration(
+                      context,
+                      labelText: 'اسم المنتج *',
+                    ),
+                    forceErrorText: failure?.errorForField('name'),
+                    onChanged: (_) =>
+                        context.read<ProductFormCubit>().clearFailure(),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'يرجى إدخال اسم المنتج'
+                        : null,
                   ),
-                  forceErrorText: failure?.errorForField('quantity'),
-                  onChanged: (_) =>
-                      context.read<ProductFormCubit>().clearFailure(),
-                  validator: (value) {
-                    final quantity = int.tryParse(value?.trim() ?? '');
-                    if (quantity == null) return 'يرجى إدخال كمية صحيحة';
-                    if (quantity < 0) {
-                      return 'الكمية لا يمكن أن تكون سالبة';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 14),
-                _categoryInput(
-                  context,
-                  categoriesState,
-                  isSubmitting: isSubmitting,
-                  failure: failure,
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: isSubmitting || !hasCategories ? null : _onSubmit,
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(_isEditing ? 'حفظ التعديلات' : 'إضافة المنتج'),
-                ),
-              ],
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _descriptionController,
+                    enabled: !isSubmitting,
+                    maxLines: 3,
+                    textInputAction: TextInputAction.next,
+                    decoration: appInputDecoration(
+                      context,
+                      labelText: 'الوصف (اختياري)',
+                    ),
+                    forceErrorText: failure?.errorForField('description'),
+                    onChanged: (_) =>
+                        context.read<ProductFormCubit>().clearFailure(),
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _priceController,
+                    enabled: !isSubmitting,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    textInputAction: TextInputAction.next,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    ],
+                    decoration: appInputDecoration(
+                      context,
+                      labelText: 'السعر *',
+                    ),
+                    forceErrorText: failure?.errorForField('price'),
+                    onChanged: (_) =>
+                        context.read<ProductFormCubit>().clearFailure(),
+                    validator: (value) {
+                      final price = num.tryParse(value?.trim() ?? '');
+                      if (price == null || !price.isFinite) {
+                        return 'يرجى إدخال سعر صحيح';
+                      }
+                      if (price < 0) return 'السعر لا يمكن أن يكون سالباً';
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  TextFormField(
+                    controller: _quantityController,
+                    enabled: !isSubmitting,
+                    keyboardType: TextInputType.number,
+                    textInputAction: TextInputAction.next,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    decoration: appInputDecoration(
+                      context,
+                      labelText: 'الكمية *',
+                    ),
+                    forceErrorText: failure?.errorForField('quantity'),
+                    onChanged: (_) =>
+                        context.read<ProductFormCubit>().clearFailure(),
+                    validator: (value) {
+                      final quantity = int.tryParse(value?.trim() ?? '');
+                      if (quantity == null) return 'يرجى إدخال كمية صحيحة';
+                      if (quantity < 0) {
+                        return 'الكمية لا يمكن أن تكون سالبة';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  _categoryInput(
+                    context,
+                    categoriesState,
+                    isSubmitting: isSubmitting,
+                    failure: failure,
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: isSubmitting || !hasCategories
+                        ? null
+                        : _onSubmit,
+                    child: isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(_isEditing ? 'حفظ التعديلات' : 'إضافة المنتج'),
+                  ),
+                ],
+              ),
             ),
           ),
         );

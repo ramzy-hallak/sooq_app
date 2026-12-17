@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sooq_app/core/presentation/widgets/app_ui.dart';
 
 import '../../domain/entities/category_entity.dart';
 import '../../domain/repositories/categories_repository.dart';
@@ -65,6 +66,10 @@ class _CategoryDetailsPageState extends State<CategoryDetailsPage> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('حذف'),
           ),
@@ -197,28 +202,23 @@ class _CategoryDetailsContent extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Row(
+        AppResponsiveActions(
           children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: isDeleting ? null : onEdit,
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('تعديل الفئة'),
-              ),
+            FilledButton.icon(
+              onPressed: isDeleting ? null : onEdit,
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('تعديل الفئة'),
             ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: isDeleting ? null : onDelete,
-                icon: isDeleting
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.delete_outline),
-                label: const Text('حذف الفئة'),
-              ),
+            OutlinedButton.icon(
+              onPressed: isDeleting ? null : onDelete,
+              icon: isDeleting
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.delete_outline),
+              label: const Text('حذف الفئة'),
             ),
           ],
         ),
