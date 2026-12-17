@@ -153,7 +153,7 @@ stale search responses, and duplicate form submission.
 | `dart format --output=none --set-exit-if-changed .` | Passed; 59 files, no changes |
 | `flutter analyze` | 24 info-level notices, no warnings/errors; exits non-zero because of existing deprecation/style infos |
 | `flutter test` | 28 tests passed |
-| Collaborator invitation | Pending repository-owner action if GitHub invitation controls are unavailable here |
+| Collaborator invitation | Not sent; GitHub browser interaction was interrupted. Repository owner must invite `mohamad.adib.tawil@gmail.com` with Read access |
 
 Live integration reads confirmed response envelopes and representative
 list/detail/filter/pagination paths. Search, filters, and CRUD state behavior
@@ -175,3 +175,4 @@ are also covered by local tests. Shared server records were not modified.
 GitHub: [@ramzy-hallak](https://github.com/ramzy-hallak)
 Repository: [ramzy-hallak/sooq_app](https://github.com/ramzy-hallak/sooq_app)
 Task 9 branch: [task-9](https://github.com/ramzy-hallak/sooq_app/tree/task-9)
+Task 9 was pushed directly to `main` and `task-9`; no pull request was opened.
