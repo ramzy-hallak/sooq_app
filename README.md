@@ -61,7 +61,13 @@ flutter test
 
 ## 📸 Screenshots
 
-Coming soon.
+| Screen | Screenshot |
+|---|---|
+| Categories | ![Categories list](assets/screenshots/task-8/categories-list.png) |
+| Products | ![Products list](assets/screenshots/task-8/products-list.png) |
+| Products with enlarged text | ![Products list with enlarged text](assets/screenshots/task-8/products-list-large-text.png) |
+| Add product | ![Add product form](assets/screenshots/task-8/add-product.png) |
+| Product filters | ![Product filters](assets/screenshots/task-8/product-filters.png) |
 
 ## 👨‍💻 Author
 
