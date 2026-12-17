@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sooq_app/core/presentation/widgets/app_ui.dart';
 import 'package:sooq_app/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:sooq_app/features/products/domain/entities/product_entity.dart';
 import 'package:sooq_app/features/products/domain/repositories/products_repository.dart';
@@ -66,6 +67,10 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('حذف'),
           ),
@@ -118,6 +123,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                       const Icon(Icons.search_off, size: 48),
                       const SizedBox(height: 12),
                       Text(message, textAlign: TextAlign.center),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: () => Navigator.of(context).pop(_hasChanges),
+                        icon: const Icon(Icons.arrow_back),
+                        label: const Text('العودة إلى القائمة'),
+                      ),
                     ],
                   ),
                 ),
@@ -130,10 +141,16 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     children: [
                       Text(message, textAlign: TextAlign.center),
                       const SizedBox(height: 12),
-                      ElevatedButton(
+                      FilledButton.icon(
                         onPressed: () =>
                             context.read<ProductDetailsCubit>().retry(),
-                        child: const Text('إعادة المحاولة'),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('إعادة المحاولة'),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(_hasChanges),
+                        child: const Text('رجوع'),
                       ),
                     ],
                   ),
@@ -204,28 +221,23 @@ class _ProductDetailsContent extends StatelessWidget {
           Text(product.description!),
         ],
         const SizedBox(height: 24),
-        Row(
+        AppResponsiveActions(
           children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: isDeleting ? null : onEdit,
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('تعديل'),
-              ),
+            OutlinedButton.icon(
+              onPressed: isDeleting ? null : onEdit,
+              icon: const Icon(Icons.edit_outlined),
+              label: const Text('تعديل'),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: isDeleting ? null : onDelete,
-                icon: isDeleting
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.delete_outline),
-                label: const Text('حذف'),
-              ),
+            OutlinedButton.icon(
+              onPressed: isDeleting ? null : onDelete,
+              icon: isDeleting
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.delete_outline),
+              label: const Text('حذف'),
             ),
           ],
         ),

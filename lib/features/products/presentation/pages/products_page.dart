@@ -90,6 +90,7 @@ class _ProductsPageState extends State<ProductsPage> {
                       }
                       return IconButton(
                         icon: const Icon(Icons.clear),
+                        tooltip: 'مسح البحث',
                         onPressed: () {
                           _searchController.clear();
                           cubit.searchProducts('');
@@ -105,10 +106,15 @@ class _ProductsPageState extends State<ProductsPage> {
             const SizedBox(width: 8),
             SizedBox(
               width: 89,
-              child: FilledButton.tonal(
-                style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-                onPressed: _openFilters,
-                child: const Text('تصفية'),
+              child: Semantics(
+                button: true,
+                label: 'تصفية',
+                hint: 'فتح خيارات التصفية',
+                child: FilledButton.tonal(
+                  style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                  onPressed: _openFilters,
+                  child: const Text('تصفية'),
+                ),
               ),
             ),
           ],
@@ -375,30 +381,34 @@ class _ProductCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(product.name, style: textTheme.titleMedium),
-              if (categoryName != null) ...[
-                const SizedBox(height: 5),
-                Text(categoryName!, style: textTheme.bodyMedium),
-              ],
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('السعر ${product.price}', style: textTheme.titleSmall),
-                  Text(
-                    'الكمية ${product.quantity}',
-                    style: textTheme.bodyMedium,
-                  ),
+      child: Semantics(
+        button: onTap != null,
+        label: onTap == null ? product.name : 'فتح تفاصيل ${product.name}',
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(product.name, style: textTheme.titleMedium),
+                if (categoryName != null) ...[
+                  const SizedBox(height: 5),
+                  Text(categoryName!, style: textTheme.bodyMedium),
                 ],
-              ),
-            ],
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('السعر ${product.price}', style: textTheme.titleSmall),
+                    Text(
+                      'الكمية ${product.quantity}',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

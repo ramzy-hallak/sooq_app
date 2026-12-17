@@ -113,77 +113,105 @@ class _ProductFilterPageState extends State<ProductFilterPage> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('تصفية المنتجات')),
-      body: ListView(
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 24),
-        children: [
-          _LabeledField(
-            label: 'الفئة',
-            child: InkWell(
-              borderRadius: BorderRadius.circular(13),
-              onTap: _pickCategory,
-              child: InputDecorator(
-                decoration: appInputDecoration(
-                  context,
-                  suffixIcon: const Icon(Icons.keyboard_arrow_down),
+      body: SafeArea(
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 24,
+            vertical: 16,
+          ),
+          children: [
+            _LabeledField(
+              label: 'الفئة',
+              child: Semantics(
+                button: true,
+                label: 'الفئة: $categoryLabel',
+                hint: 'افتح قائمة اختيار الفئة',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(13),
+                  onTap: _pickCategory,
+                  child: InputDecorator(
+                    decoration: appInputDecoration(
+                      context,
+                      suffixIcon: const Icon(
+                        Icons.keyboard_arrow_down,
+                        semanticLabel: null,
+                      ),
+                    ),
+                    child: Text(categoryLabel),
+                  ),
                 ),
-                child: Text(categoryLabel),
               ),
             ),
-          ),
-          const SizedBox(height: 11),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _LabeledField(
-                  label: 'من سعر',
-                  child: TextField(
-                    controller: _minController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: appInputDecoration(
-                      context,
-                      hintText: 'الحد الأدنى',
-                      errorText: _minError,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _LabeledField(
-                  label: 'إلى سعر',
-                  child: TextField(
-                    controller: _maxController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: appInputDecoration(
-                      context,
-                      hintText: 'الحد الأعلى',
-                      errorText: _maxError,
+            const SizedBox(height: 11),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final fields = <Widget>[
+                  _LabeledField(
+                    label: 'من سعر',
+                    child: TextField(
+                      controller: _minController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: appInputDecoration(
+                        context,
+                        hintText: 'الحد الأدنى',
+                        errorText: _minError,
+                      ),
                     ),
                   ),
-                ),
+                  _LabeledField(
+                    label: 'إلى سعر',
+                    child: TextField(
+                      controller: _maxController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: appInputDecoration(
+                        context,
+                        hintText: 'الحد الأعلى',
+                        errorText: _maxError,
+                      ),
+                    ),
+                  ),
+                ];
+                if (constraints.maxWidth < 420) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      fields[0],
+                      const SizedBox(height: 11),
+                      fields[1],
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: fields[0]),
+                    const SizedBox(width: 10),
+                    Expanded(child: fields[1]),
+                  ],
+                );
+              },
+            ),
+            if (_rangeError != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                _rangeError!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ],
-          ),
-          if (_rangeError != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              _rangeError!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            const SizedBox(height: 22),
+            FilledButton(onPressed: _apply, child: const Text('عرض النتائج')),
+            const SizedBox(height: 11),
+            FilledButton.tonal(
+              onPressed: _clear,
+              child: const Text('مسح التصفية'),
             ),
           ],
-          const SizedBox(height: 22),
-          FilledButton(onPressed: _apply, child: const Text('عرض النتائج')),
-          const SizedBox(height: 11),
-          FilledButton.tonal(
-            onPressed: _clear,
-            child: const Text('مسح التصفية'),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -12,7 +12,7 @@ A Flutter marketplace app for browsing product categories and products, built wi
 | Products (list & details) | ✅ Done |
 | Search, filter & pagination | ✅ Done |
 | Add / edit / delete products | ✅ Done |
-| UI polish to match Figma design | ⏳ Planned |
+| UI polish, responsive layout & accessibility | ✅ Done |
 
 ## 🏗️ Architecture
 
